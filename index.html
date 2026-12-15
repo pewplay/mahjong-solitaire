@@ -1,34 +1,141 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f2a22">
   <title>Mahjong Solitaire</title>
+  <script src="ui/pewplay-theme.js"></script>
+  <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
-  <style>:root { --bg: #0f2a22; --accent: #e0b45a; }</style>
 </head>
 <body>
-  <main id="game-container">
-    <canvas id="game" aria-label="Mahjong Solitaire game area"></canvas>
+  <!-- Original PewPlay mark: a small stack of ivory tiles on jade felt. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-mahjong" viewBox="0 0 100 100">
+        <rect width="100" height="100" rx="20" fill="#0f2a22"/>
+        <rect x="14" y="34" width="30" height="42" rx="5" fill="#1e7a4a"/>
+        <rect x="11" y="31" width="30" height="42" rx="5" fill="#f7efdb"/>
+        <circle cx="26" cy="52" r="10" fill="#c8413a"/>
+        <circle cx="26" cy="52" r="6.5" fill="#fdf8ea"/>
+        <circle cx="26" cy="52" r="3.5" fill="#c8413a"/>
+        <rect x="56" y="34" width="30" height="42" rx="5" fill="#1e7a4a"/>
+        <rect x="53" y="31" width="30" height="42" rx="5" fill="#f7efdb"/>
+        <circle cx="68" cy="52" r="10" fill="#c8413a"/>
+        <circle cx="68" cy="52" r="6.5" fill="#fdf8ea"/>
+        <circle cx="68" cy="52" r="3.5" fill="#c8413a"/>
+        <rect x="38" y="14" width="28" height="38" rx="5" fill="#b89c6a"/>
+        <rect x="35" y="11" width="28" height="38" rx="5" fill="#fffdf4"/>
+        <rect x="44" y="20" width="5" height="20" rx="2.5" fill="#1f7a4c"/>
+        <rect x="52" y="20" width="5" height="20" rx="2.5" fill="#1f7a4c"/>
+      </symbol>
+    </defs>
+  </svg>
 
-    <div class="topbar">
-      <button id="pause-btn" class="icon-btn" type="button" aria-label="Pause"></button>
-      <button id="mute-btn" class="icon-btn" type="button" aria-label="Mute"></button>
+  <main id="app">
+    <p id="sr-status" class="sr-only" aria-live="polite"></p>
+
+    <div id="hud" class="hidden">
+      <span id="hud-tiles" class="chip">144 tiles</span>
+      <span id="hud-time" class="chip">0:00</span>
+      <span id="hud-moves" class="chip">0 moves</span>
     </div>
 
-    <!-- Menu / pausa / fine partita -->
-    <div id="overlay" class="overlay">
-      <div class="overlay-content">
-        <h1 id="overlay-title"></h1>
-        <p id="overlay-text"></p>
-        <div id="overlay-choices"></div>
-        <div id="overlay-buttons"></div>
+    <div id="corner" class="hidden">
+      <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+      </button>
+      <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <section id="stage" class="hidden" aria-label="Mahjong Solitaire board">
+      <canvas id="game" role="img" aria-label="Stacked mahjong tiles. Tap two free matching tiles to remove them. A tile is free when nothing sits on it and its left or right side is open. Arrow keys move a cursor, Enter selects a tile."></canvas>
+    </section>
+
+    <p id="msg" class="hidden" role="status"></p>
+
+    <nav id="bar" class="hidden" aria-label="Game actions">
+      <button id="btn-undo" class="bar-btn" type="button">Undo</button>
+      <button id="btn-hint" class="bar-btn" type="button">Hint +15s</button>
+      <button id="btn-shuffle" class="bar-btn" type="button">Shuffle +30s</button>
+      <button id="btn-new" class="bar-btn" type="button">New</button>
+    </nav>
+
+    <section id="start" class="pp-start" aria-labelledby="start-title">
+      <div class="pp-start-inner">
+        <header class="pp-start-head">
+          <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-mahjong"/></svg>
+          <div>
+            <h1 id="start-title" class="pp-start-title">Mahjong Solitaire</h1>
+            <p class="pp-start-lead">Match pairs of free tiles until the board is empty. A tile is free if nothing sits on top of it and its left or right side is open. Every deal can always be solved.</p>
+          </div>
+        </header>
+
+        <button id="btn-continue" class="pp-btn primary hidden" type="button">Continue</button>
+
+        <div class="pp-modes">
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true">
+              <rect width="160" height="90" fill="#17452f"/>
+              <g fill="#f7efdb"><rect x="18" y="52" width="24" height="30" rx="4"/><rect x="46" y="52" width="24" height="30" rx="4"/><rect x="74" y="52" width="24" height="30" rx="4"/><rect x="102" y="52" width="24" height="30" rx="4"/></g>
+              <g fill="#fffdf4"><rect x="32" y="30" width="24" height="30" rx="4"/><rect x="60" y="30" width="24" height="30" rx="4"/><rect x="88" y="30" width="24" height="30" rx="4"/></g>
+              <rect x="60" y="10" width="24" height="30" rx="4" fill="#fffef8"/>
+              <circle cx="72" cy="25" r="7" fill="#c8413a"/><circle cx="72" cy="25" r="3.5" fill="#fdf8ea"/>
+            </svg>
+            <h2 class="pp-mode-title">Turtle</h2>
+            <p class="pp-mode-text">The classic 144-tile stack. <span id="best-0"></span></p>
+            <button id="btn-layout-0" class="pp-btn primary" type="button">Play Turtle</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true">
+              <rect width="160" height="90" fill="#123a2c"/>
+              <g fill="#f7efdb"><rect x="14" y="56" width="24" height="28" rx="4"/><rect x="42" y="56" width="24" height="28" rx="4"/><rect x="70" y="56" width="24" height="28" rx="4"/><rect x="98" y="56" width="24" height="28" rx="4"/><rect x="126" y="56" width="24" height="28" rx="4"/></g>
+              <g fill="#fffdf4"><rect x="28" y="36" width="24" height="28" rx="4"/><rect x="56" y="36" width="24" height="28" rx="4"/><rect x="84" y="36" width="24" height="28" rx="4"/><rect x="112" y="36" width="24" height="28" rx="4"/></g>
+              <g fill="#fffef8"><rect x="42" y="16" width="24" height="28" rx="4"/><rect x="70" y="16" width="24" height="28" rx="4"/><rect x="98" y="16" width="24" height="28" rx="4"/></g>
+              <rect x="78" y="22" width="5" height="16" rx="2.5" fill="#1f7a4c"/><rect x="86" y="22" width="5" height="16" rx="2.5" fill="#1f7a4c"/>
+            </svg>
+            <h2 class="pp-mode-title">Pyramid</h2>
+            <p class="pp-mode-text">120 tiles in neat steps. <span id="best-1"></span></p>
+            <button id="btn-layout-1" class="pp-btn primary" type="button">Play Pyramid</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true">
+              <rect width="160" height="90" fill="#0e2f23"/>
+              <g fill="#f7efdb"><rect x="16" y="14" width="22" height="28" rx="4"/><rect x="42" y="14" width="22" height="28" rx="4"/><rect x="68" y="14" width="22" height="28" rx="4"/><rect x="94" y="14" width="22" height="28" rx="4"/><rect x="120" y="14" width="22" height="28" rx="4"/><rect x="16" y="48" width="22" height="28" rx="4"/><rect x="120" y="48" width="22" height="28" rx="4"/></g>
+              <rect x="68" y="44" width="22" height="28" rx="4" fill="#fffef8"/>
+              <path d="M79 50 L88 58 L79 66 L70 58 Z" fill="#1f7a4c"/>
+            </svg>
+            <h2 class="pp-mode-title">Fortress</h2>
+            <p class="pp-mode-text">84 tiles behind walled corners. <span id="best-2"></span></p>
+            <button id="btn-layout-2" class="pp-btn primary" type="button">Play Fortress</button>
+          </article>
+        </div>
+
+        <p id="record" class="pp-start-foot"></p>
+      </div>
+    </section>
+
+    <div id="overlay" class="pp-overlay hidden">
+      <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
+        <div class="pp-head">
+          <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-mahjong"/></svg>
+          <div id="ov-title" class="pp-eyebrow"></div>
+          <h1 id="ov-name" class="pp-title">Mahjong Solitaire</h1>
+        </div>
+        <p id="ov-text" class="pp-text"></p>
+        <div id="actions" class="pp-actions">
+          <button id="ov-primary" class="pp-btn primary" type="button">Resume</button>
+          <button id="ov-secondary" class="pp-btn" type="button">New board</button>
+          <button id="ov-menu" class="pp-btn" type="button">Main menu</button>
+        </div>
       </div>
     </div>
+    <div id="confetti" aria-hidden="true"></div>
   </main>
 
-  <!-- Percorsi SEMPRE relativi: il gioco viene pubblicato in /<nome-repo>/play/ -->
-  <script src="kit.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
