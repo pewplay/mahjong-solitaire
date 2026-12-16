@@ -14,6 +14,9 @@
 //  chiusi), aria-live con nomi delle tessere, selezionata =
 //  anello oro + triangolo, hint = anello verde tratteggiato +
 //  spunta (mai solo colore), contatori played/wins.
+//  Rifacimento: feltro giada, layout alto sinistra, punteggio
+//  tessere/tempo grande alto centro, fullscreen rosso anche in
+//  menu (nascosto se non supportato), niente chip/pillole.
 //  Fix vero: nella distribuzione al contrario la seconda tessera
 //  veniva scelta dopo aver tolto la prima, quindi la coppia poteva
 //  non essere libera insieme e la tavola non era garantita
@@ -29,8 +32,9 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var startEl = $('start'), overlayEl = $('overlay'), hudEl = $('hud'),
-      cornerEl = $('corner'), barEl = $('bar'), msgEl = $('msg'),
+  var startEl = $('start'), overlayEl = $('overlay'), hudEl = $('scoreboard'),
+      modeEl = $('hud-mode'), pauseBtn = $('btn-pause'), btnFs = $('btn-fullscreen'),
+      barEl = $('bar'), msgEl = $('msg'),
       srEl = $('sr-status'), stageEl = $('stage'), canvas = $('game'),
       ctx = canvas.getContext('2d');
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -355,7 +359,8 @@
     startEl.classList.add('hidden');
     overlayEl.classList.add('hidden');
     hudEl.classList.remove('hidden');
-    cornerEl.classList.remove('hidden');
+    modeEl.classList.remove('hidden');
+    pauseBtn.classList.remove('hidden');
     stageEl.classList.remove('hidden');
     barEl.classList.remove('hidden');
     resize(); updateHud();
@@ -364,7 +369,8 @@
     state = 'menu';
     overlayEl.classList.add('hidden');
     hudEl.classList.add('hidden');
-    cornerEl.classList.add('hidden');
+    modeEl.classList.add('hidden');
+    pauseBtn.classList.add('hidden');
     stageEl.classList.add('hidden');
     barEl.classList.add('hidden');
     hideMsg();
@@ -390,10 +396,16 @@
   function updateHud() {
     if (!G) return;
     var left = leftCount();
-    $('hud-tiles').textContent = left + ' tiles';
+    $('hud-tiles').textContent = left;
+    $('hud-pairs').textContent = (left / 2) + (left === 2 ? ' pair' : ' pairs') + ' to clear';
     $('hud-time').textContent = fmt(G.time);
+    var best = store.get(bestKey(), 0);
+    $('hud-best').textContent = best ? 'best ' + fmt(best) : 'no best yet';
+    $('hud-mode-name').textContent = LAYOUT_NAMES[layoutIdx];
+    $('hud-mode-sub').textContent = LAYOUT_TILES[layoutIdx] + ' tiles · always solvable';
     var moves = left ? countMoves() : 0;
-    $('hud-moves').textContent = moves + (moves === 1 ? ' move' : ' moves');
+    $('hud-moves').textContent = G.stuck && left ? 'No moves open'
+      : moves + (moves === 1 ? ' move' : ' moves') + ' open';
     $('btn-undo').disabled = !G.hist.length || G.over;
     $('btn-hint').disabled = G.over || !left;
     $('btn-shuffle').disabled = G.over || left < 2;
@@ -602,14 +614,16 @@
       maxX = Math.max(maxX, t.x); maxY = Math.max(maxY, t.y); maxZ = Math.max(maxZ, t.z);
     });
     var unitsW = maxX + 2, unitsH = maxY + 2, ratio = 1.28;
-    var availW = W - 24, availH = H - 150;
+    var topPad = W <= 640 ? 152 : H <= 520 ? 68 : 122;
+    var botPad = H <= 520 && W > 640 ? 62 : 148;
+    var availW = W - 32, availH = H - topPad - botPad;
     var u = Math.min(availW / (unitsW + maxZ * 0.25), availH / (unitsH * ratio + maxZ * 0.25));
     u = Math.max(6, u);
     var d = Math.max(3, u * 0.22);
     var totalW = unitsW * u + maxZ * d, totalH = unitsH * u * ratio + maxZ * d;
     geo.u = u; geo.tw = u * 2; geo.th = u * 2 * ratio; geo.d = d; geo.ratio = ratio;
     geo.ox = (W - totalW) / 2 + maxZ * d;
-    geo.oy = 58 + (availH - totalH) / 2 + maxZ * d;
+    geo.oy = topPad + (availH - totalH) / 2 + maxZ * d;
   }
   function tileRect(t) {
     return {
@@ -728,10 +742,12 @@
   }
   function drawTile(c, t, r, mark) {
     var d = geo.d;
-    c.fillStyle = '#b89c6a';
+    c.fillStyle = 'rgba(4, 26, 17, .30)';
+    c.beginPath(); c.roundRect(r.x + d * 0.55, r.y + d * 0.95, r.w + d * 0.8, r.h + d * 0.8, r.w * 0.12); c.fill();
+    c.fillStyle = '#1e7a4a';
     c.beginPath(); c.roundRect(r.x + d * 0.2, r.y + d * 0.2, r.w + d * 0.8, r.h + d * 0.8, r.w * 0.12); c.fill();
-    c.fillStyle = '#8a6f42';
-    c.beginPath(); c.roundRect(r.x + d * 0.6, r.y + d * 0.6, r.w + d * 0.4, r.h + d * 0.4, r.w * 0.12); c.fill();
+    c.fillStyle = '#b89c6a';
+    c.beginPath(); c.roundRect(r.x + d * 0.55, r.y + d * 0.55, r.w + d * 0.45, r.h + d * 0.45, r.w * 0.12); c.fill();
     var g = c.createLinearGradient(r.x, r.y, r.x + r.w, r.y + r.h);
     g.addColorStop(0, '#fffdf4'); g.addColorStop(1, '#efe5cc');
     c.beginPath(); c.roundRect(r.x, r.y, r.w, r.h, r.w * 0.12); c.fillStyle = g; c.fill();
@@ -776,7 +792,7 @@
     ctx.setTransform(geo.dpr, 0, 0, geo.dpr, 0, 0);
     var bg = ctx.createRadialGradient(W / 2, 0, 60, W / 2, H / 2, Math.max(W, H));
     if (dark) { bg.addColorStop(0, '#1d5a45'); bg.addColorStop(1, '#0b2219'); }
-    else { bg.addColorStop(0, '#eef6ee'); bg.addColorStop(1, '#bcd8c2'); }
+    else { bg.addColorStop(0, '#d9ecd9'); bg.addColorStop(1, '#93bd9d'); }
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = dark ? 'rgba(255,255,255,.045)' : 'rgba(20,83,45,.07)';
     for (var fy = 8; fy < H; fy += 22) {
@@ -784,6 +800,23 @@
         ctx.beginPath(); ctx.arc(fx, fy, 1.6, 0, 7); ctx.fill();
       }
     }
+    // the felt table: inset panel, gold trim and corner brackets
+    var tm = Math.max(10, Math.min(22, W * 0.016));
+    ctx.beginPath(); ctx.roundRect(tm, tm, W - tm * 2, H - tm * 2, 18);
+    ctx.fillStyle = dark ? 'rgba(255,255,255,.035)' : 'rgba(255,255,255,.20)'; ctx.fill();
+    ctx.strokeStyle = dark ? 'rgba(224,180,90,.5)' : 'rgba(20,83,45,.4)';
+    ctx.lineWidth = 2; ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(tm + 7, tm + 7, W - (tm + 7) * 2, H - (tm + 7) * 2, 13);
+    ctx.strokeStyle = dark ? 'rgba(224,180,90,.22)' : 'rgba(20,83,45,.18)';
+    ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.strokeStyle = dark ? 'rgba(224,180,90,.75)' : 'rgba(30,122,74,.65)';
+    ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+    [[tm + 16, tm + 16, 1, 1], [W - tm - 16, tm + 16, -1, 1],
+     [tm + 16, H - tm - 16, 1, -1], [W - tm - 16, H - tm - 16, -1, -1]].forEach(function (cn) {
+      ctx.beginPath();
+      ctx.moveTo(cn[0] + cn[2] * 26, cn[1]); ctx.lineTo(cn[0], cn[1]); ctx.lineTo(cn[0], cn[1] + cn[3] * 26);
+      ctx.stroke();
+    });
     G.tiles.forEach(function (t, i) {
       if (t.gone) return;
       var r = tileRect(t);
@@ -857,6 +890,7 @@
   }
   document.addEventListener('keydown', function (e) {
     var code = e.code;
+    if (code === 'Escape' && fsElement()) return; // Esc leaves fullscreen, no pause
     if (code === 'KeyM') { toggleSound(); return; }
     if (state === 'paused') {
       if (code === 'Escape' || code === 'KeyP' || code === 'Enter') { e.preventDefault(); resumeGame(); }
@@ -888,6 +922,31 @@
   }
   function blurBtn(e) { e.currentTarget.blur(); }
   $('btn-sound').addEventListener('click', function (e) { toggleSound(); blurBtn(e); });
+  // fullscreen: red button inside the game, menu included.
+  // iPhone Safari has no element fullscreen: the button stays hidden.
+  // If the request is refused (iframe without allowfullscreen) it hides.
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  btnFs.addEventListener('click', function (e) {
+    blurBtn(e);
+    try {
+      var pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        var el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(function () { btnFs.classList.add('hidden'); });
+    } catch (err) { btnFs.classList.add('hidden'); }
+  });
   $('btn-pause').addEventListener('click', function (e) { pauseGame(); blurBtn(e); });
   $('btn-hint').addEventListener('click', function (e) { doHint(); blurBtn(e); });
   $('btn-shuffle').addEventListener('click', function (e) { doShuffle(); blurBtn(e); });

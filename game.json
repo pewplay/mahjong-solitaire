@@ -2,8 +2,8 @@
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Mahjong Solitaire",
   "description": "Match pairs of free tiles and clear the board in three layouts, with hints, undo and shuffle. Free Mahjong Solitaire to play in your browser.",
-  "about": "Mahjong Solitaire is the relaxing tile-matching puzzle played with a full set of 144 tiles. The tiles are stacked in a layered layout, and your goal is to remove all of them in pairs. You can only take a tile that is free: nothing may sit on top of it, and at least its left or right side must be open.\n\nChoose between three layouts: the classic Turtle with 144 tiles, a compact Pyramid with 120 and a walled Fortress with 84. Every deal is built backwards from an empty board, so it can always be solved, but the order you pick still matters, so think before you match. Hints, undo and shuffle are there when you need them, at the cost of a small time penalty, and your board is saved automatically so you can continue later.\n\nOn a phone held upright the board turns to fit the screen, keeping the tiles large and easy to tap.",
-  "howToPlay": "Tap two free tiles with the same picture to remove them. A tile is free when no tile covers it and its left or right side is open; blocked tiles are darker, and tapping one explains why it cannot move. Flower tiles match any flower and season tiles match any season. Clear every tile to win; if no moves are left, shuffle or undo.",
+  "about": "Mahjong Solitaire is the relaxing tile-matching puzzle played with a full set of 144 tiles. The tiles are stacked in a layered layout, and your goal is to remove all of them in pairs. You can only take a tile that is free: nothing may sit on top of it, and at least its left or right side must be open.\n\nChoose between three layouts: the classic Turtle with 144 tiles, a compact Pyramid with 120 and a walled Fortress with 84. Every deal is built backwards from an empty board, so it can always be solved, but the order you pick still matters, so think before you match. Hints, undo and shuffle are there when you need them, at the cost of a small time penalty, and your board is saved automatically so you can continue later.\n\nThe layout name sits at the top left and a big scoreboard at the top centre counts the tiles left, the moves open and your time against your best. On a phone held upright the board turns to fit the screen, keeping the tiles large and easy to tap, and the red button at the top right gives you fullscreen in the menu and in the game.",
+  "howToPlay": "Tap two free tiles with the same picture to remove them. A tile is free when no tile covers it and its left or right side is open; blocked tiles are darker, and tapping one explains why it cannot move. Flower tiles match any flower and season tiles match any season. The scoreboard at the top shows tiles left, moves open and time. Clear every tile to win; if no moves are left, shuffle or undo.",
   "controls": [
     {
       "input": "Click / Tap",
@@ -26,8 +26,12 @@
       "action": "Shuffle the remaining tiles (+30 seconds)"
     },
     {
+      "input": "Red button, top right",
+      "action": "Fullscreen on/off, also from the menu"
+    },
+    {
       "input": "Esc / P",
-      "action": "Pause"
+      "action": "Pause (in fullscreen, Esc leaves fullscreen)"
     },
     {
       "input": "M",
@@ -47,11 +51,15 @@
     },
     {
       "question": "Can I play on a phone or tablet?",
-      "answer": "Yes. Tap the tiles to match them. In portrait the layout rotates to fit the screen, so the tiles stay large; landscape is great on tablets."
+      "answer": "Yes. Tap the tiles to match them — no extra buttons over the board. In portrait the layout rotates to fit the screen, so the tiles stay large; landscape is great on tablets. The red button at the top right gives you fullscreen."
     },
     {
       "question": "Can every game be solved?",
       "answer": "Yes. Each deal is generated backwards from a finished board, so a solution always exists. If you get stuck, use undo or shuffle."
+    },
+    {
+      "question": "How do I use fullscreen?",
+      "answer": "Tap the red button at the top right: it works in the menu and during the game, and tapping it again (or pressing Esc) leaves fullscreen. On iPhone, where Safari does not offer element fullscreen, the button is hidden."
     }
   ],
   "category": "Puzzle",
