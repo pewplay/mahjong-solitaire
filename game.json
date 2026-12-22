@@ -1,9 +1,10 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Mahjong Solitaire",
+  "seoTitle": "Mahjong Solitaire: Free Tile Matching Online",
   "description": "Match pairs of free tiles and clear the board in three layouts, with hints, undo and shuffle. Free Mahjong Solitaire to play in your browser.",
-  "about": "Mahjong Solitaire is the relaxing tile-matching puzzle played with a full set of 144 tiles. The tiles are stacked in a layered layout, and your goal is to remove all of them in pairs. You can only take a tile that is free: nothing may sit on top of it, and at least its left or right side must be open.\n\nChoose between three layouts: the classic Turtle with 144 tiles, a compact Pyramid with 120 and a walled Fortress with 84. Every deal is built backwards from an empty board, so it can always be solved, but the order you pick still matters, so think before you match. Hints, undo and shuffle are there when you need them, at the cost of a small time penalty, and your board is saved automatically so you can continue later.\n\nThe layout name sits at the top left and a big scoreboard at the top centre counts the tiles left, the moves open and your time against your best. On a phone held upright the board turns to fit the screen, keeping the tiles large and easy to tap, and the red button at the top right gives you fullscreen in the menu and in the game.",
-  "howToPlay": "Tap two free tiles with the same picture to remove them. A tile is free when no tile covers it and its left or right side is open; blocked tiles are darker, and tapping one explains why it cannot move. Flower tiles match any flower and season tiles match any season. The scoreboard at the top shows tiles left, moves open and time. Clear every tile to win; if no moves are left, shuffle or undo.",
+  "about": "Mahjong Solitaire is the relaxing tile-matching puzzle played with a full set of 144 tiles. The tiles are stacked in a layered layout, and your goal is to remove all of them in pairs. You can only take a tile that is free: nothing may sit on top of it, and at least its left or right side must be open.\n\nChoose between three layouts: the classic Turtle with 144 tiles, a compact Pyramid with 120 and a walled Fortress with 84. Every deal is built backwards from an empty board, so it can always be solved, but the order you pick still matters, so think before you match. Hints, undo and shuffle are there when you need them, at the cost of a small time penalty, and your board is saved automatically so you can continue later.\n\nThe layout name sits at the top left and a big scoreboard at the top centre counts the tiles left, the moves open and your time against your best. On a phone held upright the board turns to fit the screen, keeping the tiles large and easy to tap.",
+  "howToPlay": "The goal of Mahjong Solitaire is to clear the board by removing matching tiles in pairs. Tap two free tiles with the same picture. A tile is free when nothing lies on top of it and its left or right side is open. Blocked tiles are darker. Any flower matches any flower, and any season matches any season.\n\nYou win by removing every tile. Choose the Turtle layout with 144 tiles, the Pyramid with 120 or the Fortress with 84. The game tracks your time against your best. If no moves remain, shuffle or undo. A shuffle adds 30 seconds and a new hint adds 15, so plan your matches carefully. Your board saves automatically so you can return later.",
   "controls": [
     {
       "input": "Click / Tap",
@@ -45,6 +46,18 @@
     "Darker tiles are blocked, so you can see the free ones at a glance."
   ],
   "faq": [
+    {
+      "question": "How do you play Mahjong Solitaire?",
+      "answer": "Find two identical free tiles and tap them to remove the pair. A free tile has nothing above it and at least one open side. Keep matching until the board is empty."
+    },
+    {
+      "question": "What is the best strategy for Mahjong Solitaire?",
+      "answer": "Break down tall stacks and long rows early. When three matching tiles are free, take the pair that unlocks more tiles, and when all four are free, remove them right away."
+    },
+    {
+      "question": "What layouts are available?",
+      "answer": "There are three: the classic Turtle with 144 tiles, a compact Pyramid with 120 tiles and a walled Fortress with 84 tiles."
+    },
     {
       "question": "Is Mahjong Solitaire free to play?",
       "answer": "Yes. It is completely free and runs in your browser, with no download or account."
